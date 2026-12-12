@@ -1,0 +1,65 @@
+== (a) single-key P2MR leaf, 1-in/2-out, depth-1 (2-leaf) tree ==
+reference P2TR key path: 154 vB
+type                        key    sig  witness  weight     vB  x k1 vB  x k1 sig  marg vB/in  x k1 marg
+secp256k1 Schnorr            34     65      138     688    172    1.00x     1.00x       75.50      1.00x
+P-521                        67    134      240     790    198    1.15x     2.06x      101.00      1.34x
+P-521/secp256k1 hybrid      100    199      339     889    223    1.30x     3.06x      125.75      1.67x
+SHRINCS stateful             49    549      639    1189    298    1.73x     8.45x      200.75      2.66x
+SHRINCS stateless            49   5778     5868    6418   1605    9.33x    88.89x     1508.00     19.97x
+
+== (b) migration of the UTXO set at a fixed share of block space ==
+UTXO set: 169,857,136 positive outputs at height 900,000, 19,874,782.09 BTC (Zenodo deposit); 161,373,458 at height 979,763 (2026-12-12)
+measured block space: 120.23 blocks/day x 1,000,000 vB = 120.23M vB/day (protocol 144 blocks/day = 144M vB)
+
+migration set               outputs % of value | no P-521 (stateless SHRINCS) |              P-521 available |       P-521/secp256k1 hybrid
+                                               |         days @ 100/50/25/10% |         days @ 100/50/25/10% |         days @ 100/50/25/10%
+all positive UTXOs      169,857,136   100.000% |     2,130 4,261 8,522 21,305 |            143 285 571 1,427 |            178 355 711 1,777
+>= 1,000 sats            86,343,851    99.998% |     1,083 2,166 4,332 10,830 |               73 145 290 725 |               90 181 361 903
+>= 10,000 sats           62,703,365    99.993% |        786 1,573 3,146 7,865 |               53 105 211 527 |               66 131 262 656
+>= 100,000 sats          36,372,585    99.948% |          456 912 1,825 4,562 |                31 61 122 306 |                38 76 152 380
+
+ratio of days, stateless vs the other two mixes (same set, same share):
+  all positive UTXOs     stateless/P-521 14.93x  stateless/hybrid 11.99x  stateless/secp256k1 19.97x  P-521/secp256k1 1.34x  hybrid/secp256k1 1.67x
+  >= 1,000 sats          stateless/P-521 14.93x  stateless/hybrid 11.99x  stateless/secp256k1 19.97x  P-521/secp256k1 1.34x  hybrid/secp256k1 1.67x
+  >= 10,000 sats         stateless/P-521 14.93x  stateless/hybrid 11.99x  stateless/secp256k1 19.97x  P-521/secp256k1 1.34x  hybrid/secp256k1 1.67x
+  >= 100,000 sats        stateless/P-521 14.93x  stateless/hybrid 11.99x  stateless/secp256k1 19.97x  P-521/secp256k1 1.34x  hybrid/secp256k1 1.67x
+
+ongoing volume: extra block space if daily outputs use stateless SHRINCS
+    10% of 966,508 outputs/day = 96,651 spends: stateless  1.21 of a day's block space, P-521  0.08
+    30% of 966,508 outputs/day = 289,952 spends: stateless  3.64 of a day's block space, P-521  0.24
+   100% of 966,508 outputs/day = 966,508 spends: stateless 12.12 of a day's block space, P-521  0.81
+
+== (c) UTXOs whose migration fee exceeds their value (exact counts, h=900,000) ==
+type                          vB |     10 sat/vB |     50 sat/vB |    200 sat/vB
+secp256k1 Schnorr            172 |      91.6M |     105.6M |     123.6M
+P-521                        198 |      92.3M |     107.0M |     125.1M
+P-521/secp256k1 hybrid       223 |      93.4M |     110.4M |     126.1M
+SHRINCS stateful             298 |      95.3M |     113.3M |     129.0M
+SHRINCS stateless           1605 |     114.3M |     131.5M |     144.9M
+
+detail at the exact fee thresholds (UTXOs / BTC / % of supply):
+  secp256k1 Schnorr          @ 10 sat/vB fee   1,720 sats -> below   1,720 sats:  91,620,598 UTXOs,   502.874 BTC (0.0025% of supply)
+  secp256k1 Schnorr          @ 50 sat/vB fee   8,600 sats -> below   8,600 sats: 105,589,720 UTXOs, 1,165.832 BTC (0.0059% of supply)
+  secp256k1 Schnorr          @200 sat/vB fee  34,400 sats -> below  34,400 sats: 123,560,714 UTXOs, 4,406.233 BTC (0.0222% of supply)
+  P-521                      @ 10 sat/vB fee   1,980 sats -> below   1,980 sats:  92,343,219 UTXOs,   516.165 BTC (0.0026% of supply)
+  P-521                      @ 50 sat/vB fee   9,900 sats -> below   9,900 sats: 106,992,169 UTXOs, 1,295.332 BTC (0.0065% of supply)
+  P-521                      @200 sat/vB fee  39,600 sats -> below  39,600 sats: 125,051,057 UTXOs, 4,954.776 BTC (0.0249% of supply)
+  P-521/secp256k1 hybrid     @ 10 sat/vB fee   2,230 sats -> below   2,230 sats:  93,380,999 UTXOs,   537.855 BTC (0.0027% of supply)
+  P-521/secp256k1 hybrid     @ 50 sat/vB fee  11,150 sats -> below  11,150 sats: 110,398,578 UTXOs, 1,644.016 BTC (0.0083% of supply)
+  P-521/secp256k1 hybrid     @200 sat/vB fee  44,600 sats -> below  44,600 sats: 126,137,080 UTXOs, 5,409.603 BTC (0.0272% of supply)
+  SHRINCS stateful           @ 10 sat/vB fee   2,980 sats -> below   2,980 sats:  95,348,352 UTXOs,   588.954 BTC (0.0030% of supply)
+  SHRINCS stateful           @ 50 sat/vB fee  14,900 sats -> below  14,900 sats: 113,318,680 UTXOs, 2,021.197 BTC (0.0102% of supply)
+  SHRINCS stateful           @200 sat/vB fee  59,600 sats -> below  59,600 sats: 129,008,921 UTXOs, 6,885.304 BTC (0.0346% of supply)
+  SHRINCS stateless          @ 10 sat/vB fee  16,050 sats -> below  16,050 sats: 114,279,769 UTXOs, 2,169.870 BTC (0.0109% of supply)
+  SHRINCS stateless          @ 50 sat/vB fee  80,250 sats -> below  80,250 sats: 131,473,005 UTXOs, 8,597.743 BTC (0.0433% of supply)
+  SHRINCS stateless          @200 sat/vB fee 321,000 sats -> below 321,000 sats: 144,911,319 UTXOs, 30,614.783 BTC (0.1540% of supply)
+
+== (e) P-521 opt-in flag bits ==
+66-byte X field = 528 bits; X < 2^521 so 7 top bits are always 0; one kept as the y-sign bit leaves 6 flag bits
+p = 2^521 - 1 = 6864797660130609714981900799081393217269435300143305409394463459185543183397656052122559640661454554977296311391480858037121987999716643812574028291115057151 (prime); p mod 8 = 7, p mod 4 = 3; 521 mod 8 = 1
+
+rho cost with automorphisms: j=0 curves (b=7) admit order-6 automorphisms, speedup sqrt(6), i.e. log2(6)/2 = 1.29 bits
+  secp256k1          256-bit, j=0   : rho  128.0 bits -> 126.71 bits after the automorphism speedup
+  secp384k1 (finney) 384-bit, j=0   : rho  192.0 bits -> 190.71 bits after the automorphism speedup
+  P-384              384-bit, random: rho  192.0 bits -> 191.50 bits after the automorphism speedup
+  P-521              521-bit, random: rho  260.5 bits -> 260.00 bits after the automorphism speedup

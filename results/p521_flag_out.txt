@@ -1,0 +1,12 @@
+p = 2^521 - 1; p mod 8 = 7; p mod 4 = 3; 521 mod 8 = 1
+66 bytes = 528 bits; X < 2^521 -> 7 leading zero bits
+random keys: 1000; max X bit length seen: 521 (<= 521 required)
+keys whose flagged encoding exceeds p (i.e. is not a canonical SEC1 X): 1000/1000
+flag-mask round trips: 1000/1000
+
+example encodings (X field only, 66 bytes):
+  canonical X      : 0095ff45b8c32a292f28b2b65720a4f2516d0a33ca0c9cea87cbf5526f2475000d401a4e529fce4e93daaad45e14b64b92d6fb82684cb7697e757dffe960a5bc1bb0
+  with 6 flag bits : 7e95ff45b8c32a292f28b2b65720a4f2516d0a33ca0c9cea87cbf5526f2475000d401a4e529fce4e93daaad45e14b64b92d6fb82684cb7697e757dffe960a5bc1bb0
+  first-byte value : canonical 0x00 -> flagged 0x7e
+
+flag capacity: 6 bits = 64 states per key; in a P-521+secp256k1 hybrid the secp256k1 key is 33 bytes with no spare bits, so any flags must live in the P-521 half or in a separate scheme byte.

@@ -1,0 +1,29 @@
+== full-migration fee bill (all 169,857,136 outputs, batched inputs) ==
+  secp256k1                      75.50 vB/in @ 10 sat/vB ->      1,282 BTC ( 0.006% of the 19,874,782 BTC in the set)
+  secp256k1                      75.50 vB/in @ 50 sat/vB ->      6,412 BTC ( 0.032% of the 19,874,782 BTC in the set)
+  P-521                         101.00 vB/in @ 10 sat/vB ->      1,716 BTC ( 0.009% of the 19,874,782 BTC in the set)
+  P-521                         101.00 vB/in @ 50 sat/vB ->      8,578 BTC ( 0.043% of the 19,874,782 BTC in the set)
+  hybrid (P-521+secp256k1)      125.75 vB/in @ 10 sat/vB ->      2,136 BTC ( 0.011% of the 19,874,782 BTC in the set)
+  hybrid (P-521+secp256k1)      125.75 vB/in @ 50 sat/vB ->     10,680 BTC ( 0.054% of the 19,874,782 BTC in the set)
+  SHRINCS stateful              200.75 vB/in @ 10 sat/vB ->      3,410 BTC ( 0.017% of the 19,874,782 BTC in the set)
+  SHRINCS stateful              200.75 vB/in @ 50 sat/vB ->     17,049 BTC ( 0.086% of the 19,874,782 BTC in the set)
+  SHRINCS stateless            1508.00 vB/in @ 10 sat/vB ->     25,614 BTC ( 0.129% of the 19,874,782 BTC in the set)
+  SHRINCS stateless            1508.00 vB/in @ 50 sat/vB ->    128,072 BTC ( 0.644% of the 19,874,782 BTC in the set)
+
+== economically viable set at 10 sat/vB, and time to migrate it ==
+  secp256k1                    fee  1,720 sats/input -> cannot afford  91.6M (53.9%), can move  78.2M; days @50% share      98
+  P-521                        fee  1,980 sats/input -> cannot afford  92.3M (54.4%), can move  77.5M; days @50% share     130
+  hybrid (P-521+secp256k1)     fee  2,230 sats/input -> cannot afford  93.4M (55.0%), can move  76.5M; days @50% share     160
+  SHRINCS stateful             fee  2,980 sats/input -> cannot afford  95.3M (56.1%), can move  74.5M; days @50% share     249
+  SHRINCS stateless            fee 16,050 sats/input -> cannot afford 114.3M (67.3%), can move  55.6M; days @50% share   1,394
+
+== ratio bookkeeping for Maxwell's numbers ==
+  signature bytes: stateless/P-521 43.1x, stateless/hybrid 29.0x
+  implied stateless size that would make his pair exact: 3886 B (29 x P-521) / 3980 B (20 x hybrid)
+  per-input block space (batched): stateless/secp256k1 20.0x, stateless/P-521 14.9x, stateless/hybrid 12.0x
+  whole-spend vB (1-in/2-out): stateless/P-521 8.1x, stateless/hybrid 7.2x
+
+== what dropping P-521 costs in abandoned outputs (exact, h=900,000) ==
+   10 sat/vB: P-521 abandons  92.3M outputs /    516.2 BTC; stateless abandons 114.3M /  2,169.9 BTC; difference  1,653.7 BTC
+   50 sat/vB: P-521 abandons 107.0M outputs /  1,295.3 BTC; stateless abandons 131.5M /  8,597.7 BTC; difference  7,302.4 BTC
+  200 sat/vB: P-521 abandons 125.1M outputs /  4,954.8 BTC; stateless abandons 144.9M / 30,614.8 BTC; difference 25,660.0 BTC

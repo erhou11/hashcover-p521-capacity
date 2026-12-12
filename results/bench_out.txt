@@ -1,0 +1,35 @@
+CPU: AMD EPYC 9R14 96-Core Processor
+nproc: 4  python: 3.12.16  platform: Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41
+
+== A. OpenSSL 3.5.7 (cryptography 50.0.2) + libsecp256k1 (coincurve 21.0.0)
+P-521 (secp521r1) ECDSA: keygen                    146.7 us/op   (75 ops)
+P-521 (secp521r1) ECDSA: sign  (SHA-512)           265.4 us/op   (300 ops)
+P-521 (secp521r1) ECDSA: verify                    512.9 us/op   (300 ops)
+secp256k1 ECDSA: keygen                            372.2 us/op   (75 ops)
+secp256k1 ECDSA: sign  (SHA-256)                   406.3 us/op   (300 ops)
+secp256k1 ECDSA: verify                            338.2 us/op   (300 ops)
+secp256k1 BIP-340 Schnorr: sign                    121.0 us/op   (300 ops)
+secp256k1 BIP-340 Schnorr: verify                   42.6 us/op   (300 ops)
+
+== B. Pure-python `ecdsa` 0.19.2, same code both curves
+P-521: sign_deterministic                         1992.2 us/op   (50 ops)
+P-521: verify                                     8574.5 us/op   (50 ops)
+P-521: keygen                                     2062.1 us/op   (50 ops)
+secp256k1: sign_deterministic                      504.6 us/op   (50 ops)
+secp256k1: verify                                 1839.1 us/op   (50 ops)
+secp256k1: keygen                                  451.1 us/op   (50 ops)
+
+== C.hashlib SHA-256 / SHAKE256 throughput
+sha256(64 B): 0.402 us  -> 201.0 ns per compression (2 compressions/msg)
+sha256 1 MiB: 1632.1 MiB/s = 26.74 M compressions/s
+shake256(64 B -> 66 B): 0.713 us
+
+== derived
+P-521 ECDSA verify / secp256k1 ECDSA verify (OpenSSL) = 1.52x
+P-521 ECDSA verify / secp256k1 Schnorr verify (libsecp) = 12.04x
+P-521 verify in SHA-256 compressions = 2552 (measured)
+secp256k1 Schnorr verify in compressions = 212 (measured; SHRINCS BIP quotes 127)
+python-ecdsa P-521 verify / secp256k1 verify = 4.66x
+python-ecdsa P-521 sign   / secp256k1 sign   = 3.95x
+
+raw: {'P-521 (secp521r1) ECDSA keygen': 146.717, 'P-521 (secp521r1) ECDSA sign': 265.397, 'P-521 (secp521r1) ECDSA verify': 512.937, 'P-521 (secp521r1) ECDSA sig_bytes': 139, 'P-521 (secp521r1) ECDSA key_bytes_raw': 521, 'P-521 (secp521r1) ECDSA sig_r_bits': 521, 'P-521 (secp521r1) ECDSA sig_s_bits': 520, 'secp256k1 ECDSA keygen': 372.241, 'secp256k1 ECDSA sign': 406.267, 'secp256k1 ECDSA verify': 338.213, 'secp256k1 ECDSA sig_bytes': 71, 'secp256k1 ECDSA key_bytes_raw': 253, 'secp256k1 ECDSA sig_r_bits': 256, 'secp256k1 ECDSA sig_s_bits': 254, 'secp256k1 Schnorr sign': 121.006, 'secp256k1 Schnorr verify': 42.595, 'P-521 sign': 1992.165, 'P-521 verify': 8574.5, 'P-521 keygen': 2062.085, 'P-521 sig_bytes': 132, 'secp256k1 sign': 504.588, 'secp256k1 verify': 1839.067, 'secp256k1 keygen': 451.104, 'secp256k1 sig_bytes': 64, 'sha256_64B_us': 0.402, 'sha256_compression_ns': 200.959, 'sha256_mib_s': 1632.091, 'sha256_compr_s': 26740176.234}

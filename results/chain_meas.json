@@ -1,0 +1,40 @@
+{
+ "measured_at_utc": 1797056289,
+ "tip_height": 979766,
+ "blocks": 144,
+ "window_seconds": 103481,
+ "blocks_per_day": 120.23,
+ "mean_weight": 3966111.6,
+ "median_weight": 3993677.5,
+ "p10_weight": 3992864,
+ "p90_weight": 3997471,
+ "max_weight": 3998758,
+ "weight_limit": 4000000,
+ "tx_per_block_mean": 3495.1,
+ "tx_per_day": 420221,
+ "mean_vout": 2.3,
+ "vout_samples": 100,
+ "vout_per_block": {
+  "979766": {
+   "tx_sampled": 25,
+   "vout_sum": 54,
+   "mean_vout": 2.16
+  },
+  "979719": {
+   "tx_sampled": 25,
+   "vout_sum": 52,
+   "mean_vout": 2.08
+  },
+  "979671": {
+   "tx_sampled": 25,
+   "vout_sum": 45,
+   "mean_vout": 1.8
+  },
+  "979623": {
+   "tx_sampled": 25,
+   "vout_sum": 79,
+   "mean_vout": 3.16
+  }
+ },
+ "outputs_per_day_est": 966508
+}
