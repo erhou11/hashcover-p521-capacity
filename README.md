@@ -3,7 +3,7 @@
 Data and arithmetic for a Pathways Lead on case `hashcover`, submitted to AIBTC bounty
 [`mxjzxbv639c2ec9322c6`](https://aibtc.com/bounties/mxjzxbv639c2ec9322c6).
 
-* **Pathways Lead id:** `LEAD_ID_PLACEHOLDER` — https://pathwaysbtc.com/leads/LEAD_ID_PLACEHOLDER
+* **Pathways Lead id:** [`lead_0mxk1bwgaf904864d74131b5a`](https://pathwaysbtc.com/leads/lead_0mxk1bwgaf904864d74131b5a) — filed 2026-12-12T06:29:45Z, status `pending`
 * **Signer:** `bc1qme5gfd9hk6gr9dja84d3gjveeghshrv9ssa9qh` (Pathways handle `quantumnico`)
 * **Full write-up:** [`report.md`](report.md) — sections a–f, dated sources, what would prove it wrong
 * **Dated sources:** the source list at the end of `report.md`

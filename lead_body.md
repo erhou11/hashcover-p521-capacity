@@ -1,0 +1,29 @@
+**Claim.** For the Hashcover pathway, Maxwell's migration-capacity objection is right in substance and wrong in its numbers: without P-521 the only usable quantum-safe spend is the 5,777-B stateless SHRINCS signature, and migrating the current UTXO set with it takes 14.9x as long as with P-521 and 12.0x as long as with a P-521/secp256k1 hybrid — not 20x — while 1,654-25,660 BTC of output value becomes cheaper to abandon than to move. All figures below are my own arithmetic on BIP-360, the SHRINCS BIP, an exact UTXO value vector and a live block-space measurement, not a restatement of the thread.
+
+**Sizes (single-key P2MR leaf, 1-in/2-out, depth-1 tree, 137-B stripped base).** Witness = 1 + [cs+sig] + [cs+script] + [cs+33] with script = push(key)+CHECKSIG*:
+
+- secp256k1 (34-B key, 65-B sig): witness 138 B, weight 688 WU, **172 vB**; marginal per extra input 41*4+138 = **75.50 vB**
+- P-521 (67-B SEC1 key, 134-B sig = R 67 + s 66 + hash type): 240 B, 790 WU, **198 vB**; marginal **101.00 vB**
+- P-521/secp256k1 hybrid (100-B key, 199-B sig): 339 B, 889 WU, **223 vB**; marginal **125.75 vB**
+- SHRINCS stateful (549-B sig as shipped minimum): 639 B, 1,189 WU, **298 vB**; marginal **200.75 vB**
+- SHRINCS stateless (5,778 B): 5,868 B, 6,418 WU, **1,605 vB**; marginal **1,508.00 vB**
+
+Maxwell's ratios, re-tested: 2x (P-521 vs k1) is 2.06x on signature bytes but **1.15x on the spend and 1.34x per migrated input**; 3x (hybrid) is 3.06x / 1.30x / 1.67x. His 29x and 20x pair is **stale by 1.5x**: it implies a 3,886-3,980-B stateless signature (29x134, 20x199), while the BIP ships 5,777 B, so the true byte ratios are **43.1x P-521 and 29.0x hybrid**. The penalty in block space per migrated output — the unit that decides migration speed, because base tx and control block do not grow with the signature — is **20.0x vs secp256k1, 14.9x vs P-521, 12.0x vs hybrid**.
+
+**Capacity.** Measured chain, 2026-12-12: 120.23 blocks/day x 1,000,000 vB = 120.23M vB/day (mean block weight 3,966,112 WU). Exact set at height 900,000: 169,857,136 outputs, 19,874,782.09 BTC (Zenodo 10.5281/zenodo.22922174, values.u64; matches the paper's table to the satoshi). Days to migrate, at 100/50/25/10% of block space:
+
+- stateless SHRINCS: 2,130 / 4,261 / 8,522 / 21,305
+- P-521: 143 / 285 / 571 / 1,427
+- hybrid: 178 / 355 / 711 / 1,777
+
+So at 25% of block space the set takes 23.3 years without P-521 and 1.6 years with it. The economically sensible subset (>=1,000 sats, 99.998% of value) takes 4,332 days vs 290 at 25%. The fee bill is not the constraint (1,716 BTC for all outputs at 10 sat/vB with P-521, 25,614 BTC with stateless = 0.009% vs 0.129% of the 19.87M BTC in the set); **time is**. Crowding-out is measurable: today's chain creates ~966,508 outputs/day; if 30% of them are spent with stateless SHRINCS that ongoing activity needs 3.64 days of block space per day (P-521: 0.24), so one high-volume user can starve the migration queue entirely.
+
+**Small outputs (exact counts).** An output below the migration fee is lost. At 10 sat/vB: stateless leaves **114.3M outputs / 2,170 BTC** cheaper to abandon than to move, P-521 92.3M / 516 BTC — dropping P-521 adds 22.0M outputs and **1,654 BTC**; at 50 sat/vB +7,302 BTC; at 200 sat/vB **+25,660 BTC** (144.9M / 30,615 BTC vs 125.1M / 4,955 BTC). Note this argument is answered by a *hidden secp256k1 branch* at 75.5 vB per input — cheaper than P-521's 101 — not by P-521 itself.
+
+**Stateful cannot rescue it.** The SHRINCS BIP forbids backing up or restoring counters, forbids concurrent signing, requires rollback-resistant storage and mandates falling back to stateless after any restore; with one key per address, 161.4M outputs need ~40-161 MB of state against secure-element NV storage of kilobytes, so offloading to the host is mandatory and a lost device means stateless forever. NIST SP 800-208 says stateful HBS "not suitable for general use"; the shipping implementations are enterprise HSMs (Thales Luna: HSS keys "cannot be backed-up or restored"; Entrust nShield LMS) for firmware signing, not consumer wallets. "Early use is stateless" is therefore the only compliant behaviour, which strengthens the capacity argument.
+
+**Curves.** The opt-in flag arithmetic is right: 66-byte X = 528 bits, X < 2^521, so 7 spare bits, 6 with a sign (1,000 random keys: max bit length 521, mask round-trip 1,000/1,000). But SEC1 encodes 0x02/0x03 || X, and any flag bit makes X >= 2^521 > p, so 1,000/1,000 flagged keys are non-canonical and a standard parser must reject them: a Bitcoin-specific encoding, cheap inside a P-521 spec that must be written anyway, and a declaration inside the output only (same point, same signature). The K1 claim is true by a measured amount: j=0 curves admit order-6 automorphisms, so Duursma-Gaudry-Morain give a sqrt(6) rho speed-up = **1.29 bits** (secp256k1 126.71, secp384k1 190.71) versus 0.5 bits for any random curve. "MUCH weaker" overstates 1.29 bits; and the alternative on the table, secp384k1, is itself j=0, so it inherits exactly that loss for 64 classical bits, +12 vB and a 2.4-3.4x slower verify.
+
+**Verdict.** Substantially holds on capacity (12-15x, and 5.8 years at full block space vs 143 days), fails on the 29x/20x figures, and the small-output loss is real but is an argument for the k1 recourse rather than for P-521. Smallest change: ship Hashcover as-is plus the hidden secp256k1 branch with a fallback (75.5 vB/input), and reserve P-521's flag bits now for a later fork. What would change my mind: a stateless signature under 2,500 B (per-input penalty ~8x), a hardware wallet shipping stateful SHRINCS, or evidence that wallets coalesce at rest so the set shrinks by an order of magnitude.
+
+Data, every script, raw output and dated sources: https://github.com/erhou11/hashcover-p521-capacity (report.md sections a-f; results/ holds the raw output; queries.md holds every query).

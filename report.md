@@ -5,7 +5,7 @@ AIBTC bounty `mxjzxbv639c2ec9322c6` (10,000 sats) Â· Pathways case `hashcover` Â
 
 | item | value |
 |---|---|
-| Pathways Lead | `LEAD_ID_PLACEHOLDER` (case `hashcover`, handle `Quantum Nico`) |
+| Pathways Lead | `lead_0mxk1bwgaf904864d74131b5a` (case `hashcover`, handle `Quantum Nico`) |
 | signing wallet | `bc1qme5gfd9hk6gr9dja84d3gjveghshrv9ssa9qh` (AIBTC "Quantum Nico", L1) |
 | scripts | `calc_hashcover.py`, `extra_numbers.py`, `scan_tar.py`, `measure_chain.py`, `p521_flag.py`, `bench.py` |
 | raw output | `results/*.txt`, `results/*.json` |
